@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Starbucks Sucursal — Menú, Pedidos y Reservaciones</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#inicio" class="brand" data-tab="inicio">
+        <span class="brand-mark">SB</span>
+        <span class="brand-text">Starbucks Sucursal</span>
+      </a>
+
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Abrir menú de navegación" aria-expanded="false">
+        Menú
+      </button>
+
+      <nav class="nav-menu" id="navMenu" aria-label="Secciones principales">
+        <button type="button" class="nav-btn active" data-tab="inicio">Inicio</button>
+        <button type="button" class="nav-btn" data-tab="menu">Menú</button>
+        <button type="button" class="nav-btn" data-tab="promociones">Promociones</button>
+        <button type="button" class="nav-btn" data-tab="pedidos">
+          Pedidos <span class="badge" id="cartCount">0</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="reservaciones">Reservaciones</button>
+        <button type="button" class="nav-btn" data-tab="contacto">Contacto</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section id="inicio" class="tab-section active">
+      <div class="hero-card">
+        <p class="eyebrow">Sucursal Digital · Pedidos anticipados y mesas</p>
+        <h1>Tu café listo sin filas en horas pico</h1>
+        <p class="hero-desc">
+          Consulta las bebidas calientes, bebidas frías, alimentos y postres de la sucursal, arma tu pedido
+          para recoger en tienda o recibir a domicilio y aparta mesa en pocos pasos.
+        </p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" data-go-tab="menu">Explorar menú</button>
+          <button type="button" class="btn btn-secondary" data-go-tab="reservaciones">Reservar mesa</button>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <article class="info-box">
+          <h2>Pedidos en línea</h2>
+          <p>Elige entre recoger en barra (Pickup) o envío a domicilio con cálculo automático de tu total.</p>
+        </article>
+        <article class="info-box">
+          <h2>Reservación de mesas</h2>
+          <p>Selecciona fecha, horario y número de comensales para asegurar tu lugar en sucursal.</p>
+        </article>
+        <article class="info-box">
+          <h2>Promociones vigentes</h2>
+          <p>Aprovecha combos de desayuno, promociones de tarde y descuentos directos en tu orden.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="menu" class="tab-section">
+      <div class="section-header">
+        <h2>Menú de la sucursal</h2>
+        <p>Filtra por categoría o busca un producto para agregarlo al carrito.</p>
+      </div>
+
+      <div class="menu-controls">
+        <div class="category-bar" role="tablist" aria-label="Categorías del menú">
+          <button type="button" class="cat-btn active" data-category="Todos">Todos</button>
+          <button type="button" class="cat-btn" data-category="Bebidas Calientes">Bebidas Calientes</button>
+          <button type="button" class="cat-btn" data-category="Bebidas Frías">Bebidas Frías</button>
+          <button type="button" class="cat-btn" data-category="Alimentos">Alimentos</button>
+          <button type="button" class="cat-btn" data-category="Postres">Postres</button>
+        </div>
+
+        <input
+          type="search"
+          id="menuSearch"
+          class="search-input"
+          placeholder="Buscar bebida, panini o pastel..."
+          aria-label="Buscar producto en el menú"
+        />
+      </div>
+
+      <div class="products-grid" id="productsGrid"></div>
+    </section>
+
+    <section id="promociones" class="tab-section">
+      <div class="section-header">
+        <h2>Promociones vigentes</h2>
+        <p>Ofertas disponibles en la sucursal. Agrega el producto promocional directo a tu pedido.</p>
+      </div>
+
+      <div class="promo-grid" id="promoGrid"></div>
+    </section>
+
+    <section id="pedidos" class="tab-section">
+      <div class="section-header">
+        <h2>Pedidos y carrito de compras</h2>
+        <p>Revisa tus artículos, selecciona recoger en sucursal o domicilio y confirma tu orden.</p>
+      </div>
+
+      <div class="orders-layout">
+        <div class="panel">
+          <h3>Resumen del carrito</h3>
+          <div id="cartItemsContainer"></div>
+          <div class="cart-total-row">
+            <span>Total a pagar:</span>
+            <strong id="cartTotal">$0.00 MXN</strong>
+          </div>
+          <button type="button" class="btn btn-light btn-small" id="clearCartBtn">Vaciar carrito</button>
+        </div>
+
+        <form class="panel form-box" id="orderForm">
+          <h3>Datos del pedido</h3>
+
+          <div class="field-group">
+            <label for="orderName">Nombre completo</label>
+            <input type="text" id="orderName" name="orderName" required placeholder="Ej. Valeria López" />
+          </div>
+
+          <div class="field-group">
+            <label for="orderPhone">Teléfono</label>
+            <input type="tel" id="orderPhone" name="orderPhone" required placeholder="Ej. 7711234567" />
+          </div>
+
+          <div class="field-group">
+            <label for="deliveryType">Modalidad de entrega</label>
+            <select id="deliveryType" name="deliveryType">
+              <option value="Pickup">Recoger en sucursal (Pickup)</option>
+              <option value="Domicilio">Entrega a domicilio</option>
+            </select>
+          </div>
+
+          <div class="field-group hidden" id="addressGroup">
+            <label for="orderAddress">Dirección de entrega</label>
+            <input type="text" id="orderAddress" name="orderAddress" placeholder="Calle, número, colonia y referencias" />
+          </div>
+
+          <button type="submit" class="btn btn-primary full-width">Confirmar pedido</button>
+          <div id="orderFeedback" class="feedback-box hidden" role="status"></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="reservaciones" class="tab-section">
+      <div class="section-header">
+        <h2>Reservación de mesas</h2>
+        <p>Aparta mesa para desayunar, estudiar o reunirte en la sucursal.</p>
+      </div>
+
+      <form class="panel form-box narrow-form" id="reservationForm">
+        <div class="field-group">
+          <label for="resName">Nombre del cliente</label>
+          <input type="text" id="resName" name="resName" required placeholder="Ej. Carlos Mendoza" />
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label for="resDate">Fecha</label>
+            <input type="date" id="resDate" name="resDate" required />
+          </div>
+
+          <div class="field-group">
+            <label for="resTime">Hora</label>
+            <select id="resTime" name="resTime" required>
+              <option value="">Selecciona un horario</option>
+              <option value="08:30">08:30 hrs</option>
+              <option value="10:00">10:00 hrs</option>
+              <option value="12:30">12:30 hrs</option>
+              <option value="16:00">16:00 hrs</option>
+              <option value="18:00">18:00 hrs</option>
+              <option value="19:30">19:30 hrs</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="resGuests">Número de personas</label>
+          <select id="resGuests" name="resGuests" required>
+            <option value="1">1 persona</option>
+            <option value="2" selected>2 personas</option>
+            <option value="3">3 personas</option>
+            <option value="4">4 personas</option>
+            <option value="5">5 personas</option>
+            <option value="6">6 personas</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary full-width">Reservar mesa</button>
+        <div id="reservationFeedback" class="feedback-box hidden" role="status"></div>
+      </form>
+    </section>
+
+    <section id="contacto" class="tab-section">
+      <div class="section-header">
+        <h2>Contacto y ubicación</h2>
+        <p>Horario de atención: Lunes a domingo de 07:00 a 22:00 hrs · Teléfono: (771) 555-0194.</p>
+      </div>
+
+      <div class="orders-layout">
+        <div class="panel">
+          <h3>Información de sucursal</h3>
+          <p class="text-gap"><strong>Dirección:</strong> Blvd. Felipe Ángeles Km 4.5, Mineral de la Reforma, Hidalgo.</p>
+          <p class="text-gap"><strong>Correo de atención:</strong> sucursal.starbucks@ejemplo.mx</p>
+          <p><strong>Servicios:</strong> Barra de café, Wi-Fi para clientes, pedidos Pickup/Domicilio y reservaciones.</p>
+        </div>
+
+        <form class="panel form-box" id="contactForm">
+          <h3>Enviar mensaje</h3>
+
+          <div class="field-group">
+            <label for="contactName">Tu nombre</label>
+            <input type="text" id="contactName" name="contactName" required placeholder="Ej. Sofía Hernández" />
+          </div>
+
+          <div class="field-group">
+            <label for="contactEmail">Correo electrónico</label>
+            <input type="email" id="contactEmail" name="contactEmail" required placeholder="correo@ejemplo.com" />
+          </div>
+
+          <div class="field-group">
+            <label for="contactMsg">Mensaje o comentario</label>
+            <textarea id="contactMsg" name="contactMsg" rows="4" required placeholder="Escribe tu comentario o duda..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary full-width">Enviar mensaje</button>
+          <div id="contactFeedback" class="feedback-box hidden" role="status"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Starbucks Sucursal · Proyecto Web HTML, CSS y JavaScript</span>
+      <span>Atención diaria: 07:00 – 22:00 hrs</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

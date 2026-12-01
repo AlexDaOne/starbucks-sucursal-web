@@ -310,6 +310,19 @@ function showFeedback(el, type, message) {
   el.textContent = message;
 }
 
+async function postJson(url, payload) {
+  const resp = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) {
+    throw new Error(data.error || "No se pudo completar la solicitud");
+  }
+  return data;
+}
+
 function setMinReservationDate() {
   const today = new Date();
   const yyyy = today.getFullYear();
@@ -358,7 +371,7 @@ deliveryTypeSelect.addEventListener("change", () => {
   }
 });
 
-orderForm.addEventListener("submit", (e) => {
+orderForm.addEventListener("submit", async (e) => {
   e.preventDefault();
 
   if (cart.length === 0) {
@@ -367,6 +380,8 @@ orderForm.addEventListener("submit", (e) => {
   }
 
   const name = document.getElementById("orderName").value.trim();
+  const phoneEl = document.getElementById("orderPhone");
+  const phone = phoneEl ? phoneEl.value.trim() : "";
   const modality = deliveryTypeSelect.value;
   const address = orderAddressInput.value.trim();
 
@@ -376,49 +391,86 @@ orderForm.addEventListener("submit", (e) => {
   }
 
   const total = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
-  const folio = `ORD-${Math.floor(1000 + Math.random() * 9000)}`;
 
-  showFeedback(
-    orderFeedback,
-    "success",
-    `Pedido ${folio} registrado para ${name} (${modality}). Total: ${formatMoney(total)}.`
-  );
+  try {
+    const result = await postJson("/api/pedidos", {
+      cliente_nombre: name,
+      telefono: phone,
+      modalidad: modality,
+      direccion: address,
+      items: cart,
+      total
+    });
 
-  clearCart();
-  orderForm.reset();
-  addressGroup.classList.add("hidden");
-  orderAddressInput.required = false;
+    showFeedback(
+      orderFeedback,
+      "success",
+      `Pedido ${result.folio} registrado para ${name} (${modality}). Total: ${formatMoney(total)}.`
+    );
+
+    clearCart();
+    orderForm.reset();
+    addressGroup.classList.add("hidden");
+    orderAddressInput.required = false;
+  } catch (err) {
+    showFeedback(orderFeedback, "error", err.message || "Error al guardar el pedido.");
+  }
 });
 
-reservationForm.addEventListener("submit", (e) => {
+reservationForm.addEventListener("submit", async (e) => {
   e.preventDefault();
 
   const name = document.getElementById("resName").value.trim();
   const date = resDateInput.value;
   const time = document.getElementById("resTime").value;
-  const guests = document.getElementById("resGuests").value;
+  const guests = Number(document.getElementById("resGuests").value || 1);
 
   if (!date || date < resDateInput.min) {
     showFeedback(reservationFeedback, "error", "Selecciona una fecha igual o posterior a hoy.");
     return;
   }
 
-  const folio = `RES-${Math.floor(1000 + Math.random() * 9000)}`;
-  showFeedback(
-    reservationFeedback,
-    "success",
-    `Reservación ${folio} confirmada a nombre de ${name} para ${guests} persona(s) el ${date} a las ${time} hrs.`
-  );
+  try {
+    const result = await postJson("/api/reservaciones", {
+      cliente_nombre: name,
+      fecha: date,
+      hora: time,
+      personas: guests
+    });
 
-  reservationForm.reset();
-  setMinReservationDate();
+    showFeedback(
+      reservationFeedback,
+      "success",
+      `Reservación ${result.folio} confirmada a nombre de ${name} para ${guests} persona(s) el ${date} a las ${time} hrs.`
+    );
+
+    reservationForm.reset();
+    setMinReservationDate();
+  } catch (err) {
+    showFeedback(reservationFeedback, "error", err.message || "Error al guardar la reservación.");
+  }
 });
 
-contactForm.addEventListener("submit", (e) => {
+contactForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const name = document.getElementById("contactName").value.trim();
-  showFeedback(contactFeedback, "success", `Gracias, ${name}. Tu mensaje fue enviado a la sucursal.`);
-  contactForm.reset();
+  const emailEl = document.getElementById("contactEmail") || document.getElementById("contactMail");
+  const messageEl = document.getElementById("contactMessage") || document.getElementById("contactMsg");
+  const email = emailEl ? emailEl.value.trim() : "sin-correo@ejemplo.com";
+  const message = messageEl ? messageEl.value.trim() : name;
+
+  try {
+    await postJson("/api/contacto", {
+      nombre: name,
+      correo: email,
+      mensaje: message
+    });
+
+    showFeedback(contactFeedback, "success", `Gracias, ${name}. Tu mensaje fue enviado a la sucursal.`);
+    contactForm.reset();
+  } catch (err) {
+    showFeedback(contactFeedback, "error", err.message || "Error al enviar el mensaje.");
+  }
 });
 
 setMinReservationDate();
